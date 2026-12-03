@@ -5,11 +5,18 @@ _estack = ORIGIN(RAM) + LENGTH(RAM);
 _Min_Heap_Size = 0x200;
 _Min_Stack_Size = 0x800;
 
+/* Code in sectors 0-4 (128 KB). Sector 5 (128 KB at 0x08020000) is kept for data written at run
+ * time (05-flash-persistent): the linker never puts code there, and flashing an example does not
+ * erase it. */
 MEMORY
 {
   RAM   (xrw) : ORIGIN = 0x20000000, LENGTH = 64K
-  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 256K
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 128K
+  DATA  (r)   : ORIGIN = 0x08020000, LENGTH = 128K
 }
+
+_data_flash_start = ORIGIN(DATA);
+_data_flash_end = ORIGIN(DATA) + LENGTH(DATA);
 
 SECTIONS
 {
