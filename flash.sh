@@ -28,7 +28,11 @@ cdc_port() {  # serial port of a Black Pill running usb_cdc.c (product string se
 PORT=$(cdc_port)
 if [ -n "$PORT" ] && ! dfu_present; then
   echo "== $PORT: 1200 baud touch -> USB bootloader"
-  if [ "$(uname)" = Darwin ]; then stty -f "$PORT" 1200 || true; else stty -F "$PORT" 1200 || true; fi
+  if [ "$(uname)" = Darwin ]; then F=-f; else F=-F; fi
+  if ! stty $F "$PORT" 1200 2>/dev/null; then
+    echo "$PORT is busy: close the terminal that has it open (screen: Ctrl+A, K, Y) and retry" >&2
+    exit 1
+  fi
   i=0; while [ $i -lt 50 ] && ! dfu_present; do sleep 0.1; i=$((i + 1)); done
 fi
 

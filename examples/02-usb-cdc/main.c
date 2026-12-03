@@ -19,22 +19,7 @@
 #include "board.h"
 #include "clock.h"
 #include "usb_cdc.h"
-
-/* printf -> USB. Waits while the host is reading, gives up after 100 ms without progress
- * (terminal closed or stuck), so printf never hangs the firmware. */
-int _write(int fd, const char *buf, int len)
-{
-    (void)fd;
-    int done = 0;
-    uint32_t t = millis();
-    while (done < len && usb_cdc_dtr() && millis() - t < 100) {
-        int n = usb_cdc_write(buf + done, len - done);
-        if (n)
-            t = millis();
-        done += n;
-    }
-    return len;
-}
+#include "console.h"
 
 static void banner(void)
 {
@@ -58,23 +43,14 @@ static void stats(void)
 int main(void)
 {
     board_init();
-    usb_cdc_init();
+    console_init();
 
-    int was_open = 0;
     uint32_t blink = millis();
 
     for (;;) {
-        if (usb_cdc_baud() == 1200) {
-            delay_ms(50);  /* let the status stage of SET_LINE_CODING finish */
-            reboot_to_bootloader();
-        }
-
-        int open = usb_cdc_dtr();
-        if (open && !was_open) {
-            delay_ms(50);  /* let the terminal settle before the first bytes */
+        if (console_opened())
             banner();
-        }
-        was_open = open;
+        int open = console_open();
 
         uint8_t buf[64];
         int n = usb_cdc_read(buf, sizeof buf);

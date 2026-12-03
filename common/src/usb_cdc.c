@@ -13,11 +13,16 @@
  * Flow control: EP1 OUT is re-armed only when the RX ring has room for a full packet, otherwise
  * the core NAKs and the host waits. Nothing is ever dropped.
  *
+ * 1200 baud touch: when the host sets 1200 baud, the board reboots into the ST USB bootloader
+ * once the request is acknowledged. It runs in the interrupt, so it works even when the
+ * application is stuck in a loop.
+ *
  * Reference: RM0368 chapter 22 (OTG_FS), USB 2.0 chapter 9, CDC 1.2 / PSTN 1.2.
  */
 #include <string.h>
 #include "stm32f4xx.h"
 #include "usb_cdc.h"
+#include "board.h"
 
 /* ---------- registers ---------- */
 
@@ -120,6 +125,7 @@ static uint8_t setup[8];
 static uint8_t ep0_rx[EP0_SIZE];
 static uint8_t ep0_rx_len;
 static uint8_t ep0_out_request;      /* class request waiting for its data stage, 0 = none */
+static uint8_t reboot_pending;       /* 1200 baud seen: reboot after the status stage */
 
 static const uint8_t *ep0_ptr;      /* IN data stage in progress */
 static uint16_t ep0_left;
@@ -345,6 +351,8 @@ static void ep0_out_done(void)
     if (ep0_out_request == 0x20) {
         if (ep0_rx_len >= sizeof line_coding)
             memcpy(line_coding, ep0_rx, sizeof line_coding);
+        if (usb_cdc_baud() == 1200)
+            reboot_pending = 1;
         ep0_out_request = 0;
         ep0_status();
     }
@@ -443,6 +451,8 @@ static void in_endpoints(void)
             } else if (ep0_zlp) {
                 ep0_zlp = 0;
                 ep0_in_next();  /* ep0_left is 0: zero-length packet */
+            } else if (reboot_pending) {
+                reboot_to_bootloader();  /* the host has the status stage: safe to go */
             }
         }
     }
