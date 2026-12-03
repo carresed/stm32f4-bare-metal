@@ -8,16 +8,19 @@ extern const struct flash_record _data_flash_start[], _data_flash_end[];
 #define FIRST _data_flash_start
 #define SLOTS ((uint32_t)(_data_flash_end - _data_flash_start))
 
-static uint32_t crc32_words(const uint32_t *w, int n)
+/* Field by field, not as an array starting at &r->seq: reading past a member is undefined
+ * behaviour, and with -O2 GCC computed the CRC before storing boots and value. */
+static uint32_t record_crc(const struct flash_record *r)
 {
     RCC->AHB1ENR |= RCC_AHB1ENR_CRCEN;
     CRC->CR = CRC_CR_RESET;
-    while (n--)
-        CRC->DR = *w++;
+    CRC->DR = r->seq;
+    CRC->DR = r->boots;
+    CRC->DR = r->value;
     return CRC->DR;
 }
 
-static int valid(const struct flash_record *r) { return crc32_words(&r->seq, 3) == r->crc; }
+static int valid(const struct flash_record *r) { return record_crc(r) == r->crc; }
 
 static int empty(const struct flash_record *r)
 {
@@ -88,7 +91,7 @@ uint32_t flash_log_append(uint32_t boots, uint32_t value)
     r.seq = flash_log_latest(&last) ? last.seq + 1 : 1;
     r.boots = boots;
     r.value = value;
-    r.crc = crc32_words(&r.seq, 3);
+    r.crc = record_crc(&r);
 
     uint32_t slot = flash_log_used();
     if (slot == SLOTS) {
@@ -98,7 +101,7 @@ uint32_t flash_log_append(uint32_t boots, uint32_t value)
         slot = 0;
     }
     volatile uint32_t *dst = (volatile uint32_t *)&FIRST[slot];
-    const uint32_t *src = &r.seq;
+    const uint32_t src[4] = { r.seq, r.boots, r.value, r.crc };
     unlock();
     FLASH->CR = FLASH_CR_PSIZE_1 | FLASH_CR_PG;
     uint32_t err = 0;

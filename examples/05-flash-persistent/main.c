@@ -38,17 +38,21 @@ extern const struct record _data_flash_start[], _data_flash_end[];  /* from the 
 
 /* ---------- CRC unit: CRC-32 (poly 0x04C11DB7), 32-bit words, no reflection ---------- */
 
-static uint32_t crc32_words(const uint32_t *w, int n)
+/* Feed the fields one by one. Passing &r->seq as an array of 3 words looks equivalent, but
+ * reading past a struct member is undefined behaviour: with -O2 GCC computed the CRC before
+ * storing boots and value, and every new record was invalid. */
+static uint32_t record_crc(const struct record *r)
 {
     CRC->CR = CRC_CR_RESET;
-    while (n--)
-        CRC->DR = *w++;
+    CRC->DR = r->seq;
+    CRC->DR = r->boots;
+    CRC->DR = r->value;
     return CRC->DR;
 }
 
 static int record_valid(const struct record *r)
 {
-    return crc32_words(&r->seq, 3) == r->crc;
+    return record_crc(r) == r->crc;
 }
 
 static int record_empty(const struct record *r)
@@ -136,7 +140,7 @@ static uint32_t append(uint32_t boots, uint32_t value, int words)
 {
     const struct record *last = latest();
     struct record r = { last ? last->seq + 1 : 1, boots, value, 0 };
-    r.crc = crc32_words(&r.seq, 3);
+    r.crc = record_crc(&r);
 
     uint32_t slot = used_slots();
     if (slot == SLOTS) {
@@ -146,7 +150,8 @@ static uint32_t append(uint32_t boots, uint32_t value, int words)
             return err;
         slot = 0;
     }
-    return program_words((volatile uint32_t *)&FIRST[slot], &r.seq, words);
+    const uint32_t w[4] = { r.seq, r.boots, r.value, r.crc };
+    return program_words((volatile uint32_t *)&FIRST[slot], w, words);
 }
 
 /* ---------- console ---------- */
