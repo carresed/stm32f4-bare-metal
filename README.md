@@ -20,10 +20,58 @@ hardware, and linked to the article on [Embedded Notes](https://blog.carrese.eu)
 | [`07-adc-internal`](examples/07-adc-internal) | VDDA and chip temperature: ADC scan, circular DMA, factory calibration | tested on hardware |
 | [`08-timer-capture`](examples/08-timer-capture) | TIM5 input capture measures LSI and LSE through internal remaps, no wires | tested on hardware |
 | [`09-mpu-faults`](examples/09-mpu-faults) | MPU NULL and stack guards, fault handlers, dumps for the fault decoder | tested on hardware |
+| [`10-system-console`](examples/10-system-console) | **all of the above in one shell over USB** | tested on hardware |
 
-Shared code in `common/`: [`clock.c`](common/src/clock.c), [`board.c`](common/src/board.c)
-(SysTick, LED, button, reboot to bootloader), [`usb_cdc.c`](common/src/usb_cdc.c),
-[`console.c`](common/src/console.c) (printf and command lines over USB).
+Examples 01-09 are standalone: each explains one peripheral step by step in its own `main.c`.
+The reusable versions live in `common/` and are what `10-system-console` is built from:
+
+| Module | |
+|---|---|
+| [`clock.c`](common/src/clock.c) | 84 MHz PLL from the 25 MHz crystal, 48 MHz for USB |
+| [`board.c`](common/src/board.c) | SysTick, LED, button, reboot into the bootloader |
+| [`usb_cdc.c`](common/src/usb_cdc.c) | USB CDC-ACM device on the OTG FS core |
+| [`console.c`](common/src/console.c) | printf, line editing, history, messages that do not break the typed line |
+| [`rtc.c`](common/src/rtc.c) | RTC on LSE, alarm, backup registers |
+| [`sensors.c`](common/src/sensors.c) | VDDA and chip temperature, ADC + DMA |
+| [`osc.c`](common/src/osc.c) | LSI/LSE frequency with TIM5 input capture |
+| [`flash_log.c`](common/src/flash_log.c) | append-only records in flash sector 5 with CRC |
+| [`fault.c`](common/src/fault.c) | MPU guards, fault handlers, crash record for the decoder |
+
+## The system console
+
+```text
+$ ./flash.sh system-console
+$ screen /dev/cu.usbmodem101 115200
+
+stm32f4-bare-metal system console 1.0 - STM32F401 Black Pill, registers only
+boot #3, reset: watchdog
+type help
+
+> info
+firmware   stm32f4-bare-metal system-console 1.0, built Dec  3 2026 15:47:59
+chip       STM32F401, device 0x423 rev 0x0001, 256 KB flash, UID 303937363334510B004D0059
+clock      84 MHz from the 25 MHz crystal, APB1 42 MHz, USB 48 MHz
+rtc        LSE 32.768 kHz crystal
+uptime     0d 00:00:03
+reset      watchdog
+boots      3 (flash log, 5 of 8192 records used)
+watchdog   off
+> osc
+measuring with TIM5 input capture, 0.5 s each...
+LSI 34451.184 Hz (watchdog clock: "1 s" lasts 928 ms)
+LSE 32772.560 Hz (+139.16 ppm against the 25 MHz crystal)
+> monitor
+time, sensors and uptime once a second. Any key stops
+2026-12-03 Thu 15:49:44   VDDA 3.224 V   chip 30.60 C   up 0d 00:00:04
+[RTC alarm] 2026-12-03 Thu 15:49:45
+2026-12-03 Thu 15:49:45   VDDA 3.226 V   chip 30.55 C   up 0d 00:00:05
+```
+
+Commands: `help`, `info`, `uptime`, `sensors`, `time [set ...]`, `alarm <s>`, `osc`,
+`led on|off|blink`, `key`, `nv [value]`, `wdt [on]`, `hang`, `crash [type|clear]`, `usb`,
+`monitor`, `reboot`, `dfu`. Up/down arrows recall commands; KEY presses and alarms show up as
+they happen without breaking the line being typed. After a crash, the next boot prints the
+dump for [cortex-m-fault-decoder](https://github.com/carresed/cortex-m-fault-decoder).
 
 ## Build and flash
 
@@ -72,7 +120,12 @@ On one Black Pill STM32F401CC:
   the LSI runs at about 34 kHz, not 32. Size the timeout for the LSI range (17-47 kHz).
 - **08-timer-capture**: LSI 34.47 kHz, which predicts 928 ms for that watchdog: two examples,
   two methods, same number. The LSE runs +136 ppm against the 25 MHz crystal.
-- **07-adc-internal**: VDDA 3.283 V (not 3.3), chip at about 30 C.
+- **07-adc-internal**: VDDA 3.283 V, and 3.218 V ten minutes later on the same USB port. That is
+  why the temperature is computed from the measured VDDA, not from an assumed 3.3 V.
+- **The two crystals**: the RTC on the 32.768 kHz crystal gained 94 ms in 7 minutes against the
+  Mac's NTP clock, +224 ppm (19 s a day). With the +136 ppm between LSE and HSE from
+  08-timer-capture, the 25 MHz crystal is about +88 ppm. Both are outside the usual +-20 ppm:
+  cheap board, load capacitors not matched. Calibrate the RTC (`RTC_CALR`) if time matters.
 - **09-mpu-faults**: a 32-byte stack guard did not catch a recursion with 150-byte frames: each
   frame jumped over it, the stack silently overwrote `.bss`. With a 1 KB guard every overflow
   is a MemManage with `MSTKERR`. The dumps decode as "stack overflow during exception entry"
