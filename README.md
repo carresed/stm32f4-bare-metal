@@ -1,5 +1,7 @@
 # stm32f4-bare-metal
 
+[![CI](https://github.com/carresed/stm32f4-bare-metal/actions/workflows/ci.yml/badge.svg)](https://github.com/carresed/stm32f4-bare-metal/actions/workflows/ci.yml)
+
 Register-level examples for the STM32F401 **Black Pill**, no HAL, no CubeMX, no USB stack.
 Everything runs on the board alone: the output goes to the board's own USB-C port, which the
 code turns into a serial port. No USB-serial adapter, no extra parts.
