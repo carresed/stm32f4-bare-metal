@@ -10,6 +10,9 @@
  * printf() goes to the port as well.
  *
  * LED: fast blink = not enumerated yet, slow blink = enumerated, steady = terminal open.
+ *
+ * Opening the port at 1200 baud reboots into the USB bootloader (the Arduino "1200 bps touch"),
+ * so ./flash.sh can re-flash over USB without pressing BOOT0.
  */
 #include <stdio.h>
 #include "stm32f4xx.h"
@@ -61,6 +64,11 @@ int main(void)
     uint32_t blink = millis();
 
     for (;;) {
+        if (usb_cdc_baud() == 1200) {
+            delay_ms(50);  /* let the status stage of SET_LINE_CODING finish */
+            reboot_to_bootloader();
+        }
+
         int open = usb_cdc_dtr();
         if (open && !was_open) {
             delay_ms(50);  /* let the terminal settle before the first bytes */

@@ -55,6 +55,9 @@ SECTIONS
     __bss_end__ = _ebss;
   } >RAM
 
+  /* Not cleared by the startup code: survives a software reset (bootloader request). */
+  .noinit (NOLOAD) : { . = ALIGN(4); *(.noinit) *(.noinit*) . = ALIGN(4); } >RAM
+
   ._user_heap_stack :
   {
     . = ALIGN(8);

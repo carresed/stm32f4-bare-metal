@@ -13,4 +13,8 @@ int button_pressed(void);       /* raw level, no debounce */
 uint32_t millis(void);
 void delay_ms(uint32_t ms);
 
+/* Reset into the ST system bootloader (USB DFU on PA11/PA12), as if BOOT0 were held.
+ * Then flash with: STM32_Programmer_CLI -c port=USB1 ... (./flash.sh does it). */
+void reboot_to_bootloader(void);
+
 #endif
