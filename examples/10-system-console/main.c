@@ -85,6 +85,8 @@ static void print_reset_cause(void)
             sep = ", ";
         }
     }
+    if (!*sep)
+        printf("none (started by the bootloader after a USB flash)");
 }
 
 /* Messages that arrive on their own: keep the typed line intact, and no prompt during monitor. */
