@@ -3,7 +3,8 @@ ENTRY(Reset_Handler)
 
 _estack = ORIGIN(RAM) + LENGTH(RAM);
 _Min_Heap_Size = 0x200;
-_Min_Stack_Size = 0x800;
+_Min_Stack_Size = 0x1000;
+_sstack = _estack - _Min_Stack_Size;  /* lowest address the main stack should reach (09-mpu-faults) */
 
 /* Code in sectors 0-4 (128 KB). Sector 5 (128 KB at 0x08020000) is kept for data written at run
  * time (05-flash-persistent): the linker never puts code there, and flashing an example does not
