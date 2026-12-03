@@ -36,9 +36,30 @@ if [ -n "$PORT" ] && ! dfu_present; then
   i=0; while [ $i -lt 50 ] && ! dfu_present; do sleep 0.1; i=$((i + 1)); done
 fi
 
+# STM32_Programmer_CLI sometimes hangs after a successful DFU start (the device has already left
+# DFU mode). Run it in the background and stop it 5 s after it reports the start.
+dfu_flash() {
+  LOG=$(mktemp)
+  STM32_Programmer_CLI -c port=USB1 -w "$ELF" -v -s 0x08000000 > "$LOG" 2>&1 &
+  PID=$!
+  started=0
+  while kill -0 $PID 2>/dev/null; do
+    if grep -q "Start operation achieved" "$LOG"; then
+      started=$((started + 1))
+      [ $started -gt 50 ] && kill $PID 2>/dev/null && break
+    fi
+    sleep 0.1
+  done
+  wait $PID 2>/dev/null
+  cat "$LOG"
+  grep -q "Start operation achieved" "$LOG"; ok=$?
+  rm -f "$LOG"
+  return $ok
+}
+
 if dfu_present; then
   echo "== flashing over USB (DFU)"
-  STM32_Programmer_CLI -c port=USB1 -w "$ELF" -v -s 0x08000000
+  dfu_flash
 else
   echo "== flashing over SWD (ST-LINK)"
   STM32_Programmer_CLI -c port=SWD -w "$ELF" -v -rst ||
