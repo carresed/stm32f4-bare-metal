@@ -1,7 +1,5 @@
 # stm32f4-bare-metal
 
-> **Status: in progress** (topic `in-progress`, removed when the first release is out)
-
 Register-level examples for the STM32F401 **Black Pill**, no HAL, no CubeMX, no USB stack.
 Everything runs on the board alone: the output goes to the board's own USB-C port, which the
 code turns into a serial port. No USB-serial adapter, no extra parts.
