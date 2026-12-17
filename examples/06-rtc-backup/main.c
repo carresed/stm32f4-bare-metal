@@ -10,7 +10,7 @@
  *     screen /dev/cu.usbmodem101 115200
  * Commands: time, set YYYY-MM-DD HH:MM:SS, alarm <s>, watch, bkp, reinit
  *
- * Blog: https://blog.carrese.eu/articles/2026-06-20-stm32-rtc-backup-domain-tamper-wakeup/
+ * Blog: https://carrese.eu/blog/articles/2026-06-20-stm32-rtc-backup-domain-tamper-wakeup/
  */
 #include <stdio.h>
 #include <stdlib.h>

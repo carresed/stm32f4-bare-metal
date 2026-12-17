@@ -9,7 +9,7 @@
  *
  * Order matters: voltage scale before the PLL, flash wait states before the switch,
  * APB1 prescaler before the switch (APB1 max is 42 MHz).
- * Blog: https://blog.carrese.eu/articles/2026-05-31-stm32-rcc-pll-flash-latency/
+ * Blog: https://carrese.eu/blog/articles/2026-05-31-stm32-rcc-pll-flash-latency/
  */
 #include "stm32f4xx.h"
 #include "clock.h"

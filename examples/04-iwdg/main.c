@@ -13,7 +13,7 @@
  * real timeout is not exactly 1 s: `hang` measures it, and the next boot prints it.
  * After a reset the USB port disappears and comes back: reopen the terminal.
  *
- * Blog: https://blog.carrese.eu/articles/2026-06-15-stm32-iwdg-watchdog-production/
+ * Blog: https://carrese.eu/blog/articles/2026-06-15-stm32-iwdg-watchdog-production/
  */
 #include <stdio.h>
 #include <stdlib.h>

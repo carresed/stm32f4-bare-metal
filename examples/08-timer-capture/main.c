@@ -15,7 +15,7 @@
  *     ./flash.sh timer-capture
  *     screen /dev/cu.usbmodem101 115200
  *
- * Blog: https://blog.carrese.eu/articles/2026-06-01-stm32-timer-input-capture-frequency-duty-cycle/
+ * Blog: https://carrese.eu/blog/articles/2026-06-01-stm32-timer-input-capture-frequency-duty-cycle/
  */
 #include <stdio.h>
 #include "stm32f4xx.h"

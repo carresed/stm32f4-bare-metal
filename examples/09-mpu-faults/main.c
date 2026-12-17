@@ -19,8 +19,8 @@
  * Commands: overflow, null, nullcall, undef, div0, bus, status, clear
  * After a crash the USB port disappears: reopen the terminal to see the dump.
  *
- * Blog: https://blog.carrese.eu/articles/2026-06-23-stm32-mpu-memory-protection-configuration/
- *       https://blog.carrese.eu/articles/2026-06-22-stm32-hardfault-debug-register-level/
+ * Blog: https://carrese.eu/blog/articles/2026-06-23-stm32-mpu-memory-protection-configuration/
+ *       https://carrese.eu/blog/articles/2026-06-22-stm32-hardfault-debug-register-level/
  */
 #include <stdio.h>
 #include <string.h>

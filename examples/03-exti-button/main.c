@@ -9,7 +9,7 @@
  *     ./flash.sh exti-button
  *     screen /dev/cu.usbmodem101 115200
  *
- * Blog: https://blog.carrese.eu/articles/2026-06-11-stm32-exti-external-interrupt-register-level/
+ * Blog: https://carrese.eu/blog/articles/2026-06-11-stm32-exti-external-interrupt-register-level/
  */
 #include <stdio.h>
 #include "stm32f4xx.h"

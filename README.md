@@ -7,11 +7,11 @@ Everything runs on the board alone: the output goes to the board's own USB-C por
 code turns into a serial port. No USB-serial adapter, no extra parts.
 
 The whole project explained, with what the board measured and how to fork it:
-[the write-up on Embedded Notes](https://blog.carrese.eu/articles/2026-12-03-stm32f4-bare-metal-black-pill-usb-cdc/).
+[the write-up on Embedded Notes](https://carrese.eu/blog/articles/2026-12-03-stm32f4-bare-metal-black-pill-usb-cdc/).
 Prebuilt binaries to try the system console without a toolchain: [release v1.0](https://github.com/carresed/stm32f4-bare-metal/releases/tag/v1.0).
 
 Each example is a folder in `examples/`, built in CI with `arm-none-eabi-gcc`, tested on real
-hardware, and linked to the article on [Embedded Notes](https://blog.carrese.eu) that explains it.
+hardware, and linked to the article on [Embedded Notes](https://carrese.eu/blog/) that explains it.
 
 | Example | What it shows | Status |
 |---|---|---|

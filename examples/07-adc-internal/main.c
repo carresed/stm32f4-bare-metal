@@ -13,7 +13,7 @@
  *     screen /dev/cu.usbmodem101 115200
  * Prints once a second. Put a finger on the chip and watch it warm up.
  *
- * Blog: https://blog.carrese.eu/articles/2026-06-06-stm32-adc-scan-dma-continuous-conversion/
+ * Blog: https://carrese.eu/blog/articles/2026-06-06-stm32-adc-scan-dma-continuous-conversion/
  */
 #include <stdio.h>
 #include "stm32f4xx.h"

@@ -11,8 +11,8 @@
  *     screen /dev/cu.usbmodem101 115200
  * Commands: status, set <n>, history, tear, erase, reboot. Unplug the cable: it is all still there.
  *
- * Blog: https://blog.carrese.eu/articles/2026-06-02-stm32-flash-memory-write-erase-persistent-data/
- *       https://blog.carrese.eu/articles/2026-07-06-stm32-crc-peripheral-hardware-checksum/
+ * Blog: https://carrese.eu/blog/articles/2026-06-02-stm32-flash-memory-write-erase-persistent-data/
+ *       https://carrese.eu/blog/articles/2026-07-06-stm32-crc-peripheral-hardware-checksum/
  */
 #include <stdio.h>
 #include <stdlib.h>
